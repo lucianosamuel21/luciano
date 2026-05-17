@@ -1,0 +1,14 @@
+print("=== Chat Simples ===")
+
+while True:
+    usuario1 = input("Você: ")
+    
+    if usuario1.lower() == "sair":
+        print("Chat encerrado.")
+        break
+    
+    usuario2 = input("Outro: ")
+    
+    if usuario2.lower() == "sair":
+        print("Chat encerrado.")
+        break
