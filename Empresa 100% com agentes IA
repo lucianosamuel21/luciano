@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LS Tecnologia — Painel Operacional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0e14;
+  --panel:#121722;
+  --panel-2:#171d2b;
+  --line:#242c3d;
+  --text:#e6e9f0;
+  --muted:#8a93a6;
+  --blue:#3d8bff;
+  --amber:#ffb020;
+  --green:#35d07f;
+  --red:#ff5c5c;
+  --purple:#9b8cff;
+  --radius:10px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(61,139,255,.08), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(155,140,255,.06), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font-family:'Inter',system-ui,sans-serif;
+  min-height:100vh;
+}
+.mono{font-family:'JetBrains Mono',monospace;}
+.disp{font-family:'Space Grotesk',sans-serif;}
+
+/* ===== layout ===== */
+.app{display:grid;grid-template-columns:280px 1fr;min-height:100vh;}
+@media (max-width:860px){.app{grid-template-columns:1fr;}.sidebar{position:static;}}
+
+.sidebar{
+  background:var(--panel);
+  border-right:1px solid var(--line);
+  padding:20px 16px;
+  display:flex;flex-direction:column;gap:18px;
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 4px 10px 4px;border-bottom:1px solid var(--line);}
+.brand-name{font-family:'Space Grotesk';font-weight:700;font-size:15px;letter-spacing:.3px;}
+.brand-sub{font-size:10.5px;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;}
+
+.status-strip{
+  display:flex;align-items:center;gap:8px;
+  background:var(--panel-2);border:1px solid var(--line);border-radius:8px;
+  padding:8px 10px;font-size:11.5px;color:var(--muted);
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(53,208,127,.15);flex:none;}
+.dot.pulse{animation:pulse 1.6s infinite;}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(53,208,127,.35);}70%{box-shadow:0 0 0 6px rgba(53,208,127,0);}100%{box-shadow:0 0 0 0 rgba(53,208,127,0);}}
+
+.nav-label{font-size:10.5px;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;margin:6px 4px 0;}
+.nav{display:flex;flex-direction:column;gap:5px;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 10px;border-radius:8px;cursor:pointer;
+  border:1px solid transparent;
+  transition:background .12s,border-color .12s;
+}
+.nav-item:hover{background:var(--panel-2);}
+.nav-item.active{background:var(--panel-2);border-color:var(--line);}
+.badge{
+  width:28px;height:28px;border-radius:7px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Space Grotesk';font-weight:700;font-size:12px;color:#0b0e14;
+}
+.nav-item-info{display:flex;flex-direction:column;min-width:0;flex:1;}
+.nav-item-name{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.nav-item-role{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.led{width:6px;height:6px;border-radius:50%;background:var(--green);flex:none;box-shadow:0 0 0 2px rgba(53,208,127,.15);}
+
+/* ===== main ===== */
+.main{padding:22px 26px 60px;max-width:1180px;}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:12px;margin-bottom:22px;
+}
+.topbar h1{font-family:'Space Grotesk';font-size:20px;margin:0;font-weight:700;}
+.topbar p{margin:2px 0 0;color:var(--muted);font-size:12.5px;}
+.clock{font-size:12px;color:var(--muted);}
+.clock b{color:var(--text);font-weight:500;}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;}
+@media (max-width:760px){.grid{grid-template-columns:repeat(2,1fr);}}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 16px;
+}
+.card .k{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.card .v{font-family:'Space Grotesk';font-size:24px;font-weight:700;margin-top:4px;}
+.card .v span{font-size:12px;color:var(--green);font-weight:500;margin-left:6px;}
+
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;margin-bottom:18px;
+}
+.panel h2{font-family:'Space Grotesk';font-size:15px;margin:0 0 4px;}
+.panel .sub{color:var(--muted);font-size:12px;margin:0 0 14px;}
+
+.rack{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+@media (max-width:760px){.rack{grid-template-columns:1fr 1fr;}}
+.blade{
+  border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--panel-2);
+  cursor:pointer;transition:border-color .12s,transform .12s;
+}
+.blade:hover{border-color:#33405c;transform:translateY(-1px);}
+.blade-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.blade-name{font-size:12.5px;font-weight:600;flex:1;}
+.blade-role{font-size:11px;color:var(--muted);margin-bottom:8px;}
+.blade-meta{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);}
+.blade-meta b{color:var(--text);font-weight:500;}
+
+/* ===== workspace ===== */
+.back-link{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;cursor:pointer;margin-bottom:14px;}
+.back-link:hover{color:var(--text);}
+.ws-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.ws-badge{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-weight:700;font-size:16px;color:#0b0e14;flex:none;}
+.ws-title{font-family:'Space Grotesk';font-size:18px;font-weight:700;}
+.ws-role{color:var(--muted);font-size:12.5px;}
+.ws-cols{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;}
+@media (max-width:900px){.ws-cols{grid-template-columns:1fr;}}
+
+.chat-box{display:flex;flex-direction:column;height:440px;}
+.chat-scroll{flex:1;overflow-y:auto;padding:4px 2px;display:flex;flex-direction:column;gap:10px;}
+.msg{max-width:85%;padding:9px 12px;border-radius:9px;font-size:13px;line-height:1.5;white-space:pre-wrap;}
+.msg.user{align-self:flex-end;background:var(--blue);color:#06101f;}
+.msg.agent{align-self:flex-start;background:var(--panel-2);border:1px solid var(--line);}
+.msg.system{align-self:center;color:var(--muted);font-size:11px;font-style:italic;}
+.chat-input{display:flex;gap:8px;margin-top:12px;}
+.chat-input textarea{
+  flex:1;resize:none;height:44px;background:var(--panel-2);border:1px solid var(--line);
+  border-radius:8px;color:var(--text);padding:10px 12px;font-family:inherit;font-size:13px;
+}
+.chat-input textarea:focus{outline:none;border-color:var(--blue);}
+.btn{
+  background:var(--blue);color:#06101f;border:none;border-radius:8px;padding:0 18px;
+  font-weight:600;font-size:13px;cursor:pointer;transition:opacity .12s;
+}
+.btn:hover{opacity:.88;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+.btn.secondary{background:transparent;border:1px solid var(--line);color:var(--text);}
+
+.task-list{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;}
+.task{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--panel-2);}
+.task-top{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.task-title{font-size:12.5px;font-weight:500;}
+.task-status{font-size:9.5px;padding:2px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px;font-weight:600;}
+.st-pendente{background:rgba(255,176,32,.15);color:var(--amber);}
+.st-andamento{background:rgba(61,139,255,.15);color:var(--blue);}
+.st-concluida{background:rgba(53,208,127,.15);color:var(--green);}
+.task-add{display:flex;gap:6px;margin-top:10px;}
+.task-add input{flex:1;background:var(--panel-2);border:1px solid var(--line);border-radius:7px;padding:8px 10px;color:var(--text);font-size:12.5px;}
+.task-add input:focus{outline:none;border-color:var(--blue);}
+.empty{color:var(--muted);font-size:12px;padding:10px 0;}
+
+.log-feed{display:flex;flex-direction:column;gap:7px;max-height:220px;overflow-y:auto;}
+.log-row{display:flex;gap:8px;font-size:11.5px;color:var(--muted);}
+.log-row b{color:var(--text);font-weight:500;}
+.log-time{font-family:'JetBrains Mono';color:#5c667d;flex:none;}
+
+.sec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+@media (max-width:760px){.sec-grid{grid-template-columns:1fr;}}
+.sec-item{border:1px solid var(--line);background:var(--panel-2);border-radius:8px;padding:12px;}
+.sec-item .t{font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:7px;margin-bottom:4px;}
+.sec-item .d{font-size:11.5px;color:var(--muted);line-height:1.5;}
+.check{width:15px;height:15px;border-radius:4px;background:rgba(53,208,127,.15);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:10px;flex:none;}
+
+::-webkit-scrollbar{width:8px;}
+::-webkit-scrollbar-thumb{background:#232b3d;border-radius:10px;}
+
+.bridge-warn{
+  display:flex;align-items:flex-start;gap:10px;
+  background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.35);
+  border-radius:8px;padding:10px 12px;margin-bottom:18px;
+  font-size:12px;line-height:1.5;color:var(--text);
+}
+.bridge-warn b{color:var(--amber);}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 40 40" fill="none">
+        <rect width="40" height="40" rx="9" fill="#171d2b" stroke="#242c3d"/>
+        <path d="M12 26.5V13h3.4v10.4h6.6v3.1H12z" fill="#3d8bff"/>
+        <path d="M25.3 17.6c-1.7-.4-2.3-.9-2.3-1.7 0-.8.8-1.3 2-1.3 1.3 0 2.5.5 3.6 1.5l2-2.4c-1.4-1.3-3.2-2-5.5-2-3.2 0-5.4 1.9-5.4 4.4 0 2.7 1.8 3.8 4.9 4.5 1.9.4 2.5.9 2.5 1.8 0 1-1 1.5-2.3 1.5-1.5 0-2.9-.6-4.1-1.8l-2.1 2.3c1.6 1.6 3.7 2.4 6.1 2.4 3.4 0 5.7-1.8 5.7-4.6 0-2.5-1.6-3.7-5.1-4.6z" fill="#ffb020"/>
+      </svg>
+      <div>
+        <div class="brand-name">LS TECNOLOGIA</div>
+        <div class="brand-sub">Dev Studio · Micro Empresa</div>
+      </div>
+    </div>
+
+    <div class="status-strip">
+      <span class="dot pulse"></span>
+      <span>Operação em tempo real · <b id="clockLabel" class="mono" style="color:var(--text)"></b></span>
+    </div>
+
+    <div>
+      <div class="nav-label">Visão geral</div>
+      <div class="nav">
+        <div class="nav-item" data-view="dashboard" onclick="goTo('dashboard')">
+          <div class="badge" style="background:var(--text)">•</div>
+          <div class="nav-item-info">
+            <div class="nav-item-name">Painel geral</div>
+            <div class="nav-item-role">Status da empresa</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="nav-label">Departamentos</div>
+      <div class="nav" id="navDepts"></div>
+    </div>
+  </aside>
+
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+/* =================== DADOS DA EMPRESA =================== */
+const COMPANY = "LS TECNOLOGIA";
+
+const CAT_COLOR = {
+  exec:'#9b8cff', tech:'#3d8bff', security:'#ff5c5c', business:'#ffb020', people:'#35d07f'
+};
+
+const DEPARTMENTS = [
+  {id:'diretoria', name:'Diretoria', role:'Direção Executiva', cat:'exec', initials:'DR',
+    persona:'Você é o diretor executivo da LS Tecnologia, uma micro empresa de desenvolvimento de software (back-end e front-end). Fale como um executivo pragmático: prioridades, riscos, decisões estratégicas e alocação de recursos. Seja direto, objetivo e proponha próximos passos claros. Responda sempre em português do Brasil.'},
+  {id:'backend', name:'Desenvolvimento Back-end', role:'Engenharia de Software', cat:'tech', initials:'BE',
+    persona:'Você é o time de desenvolvimento back-end da LS Tecnologia. Domina APIs REST, bancos de dados, arquitetura de sistemas, Python, Node.js e boas práticas de engenharia. Responda de forma técnica, prática e com exemplos quando fizer sentido. Responda sempre em português do Brasil.'},
+  {id:'frontend', name:'Desenvolvimento Front-end', role:'Engenharia de Interface', cat:'tech', initials:'FE',
+    persona:'Você é o time de desenvolvimento front-end da LS Tecnologia. Domina HTML, CSS, JavaScript, React e boas práticas de UI. Responda de forma técnica, prática e focada em experiência do usuário. Responda sempre em português do Brasil.'},
+  {id:'design', name:'UX & UI Design', role:'Design de Produto', cat:'tech', initials:'UX',
+    persona:'Você é o time de design (UX/UI) da LS Tecnologia. Pensa em usabilidade, hierarquia visual, identidade de marca e fluxos de usuário. Responda com sugestões de design claras e justificadas. Responda sempre em português do Brasil.'},
+  {id:'qa', name:'QA & Testes', role:'Qualidade de Software', cat:'tech', initials:'QA',
+    persona:'Você é o time de QA da LS Tecnologia, responsável por testes manuais, automatizados e controle de qualidade. Responda de forma criteriosa, pensando em casos de teste, bugs e critérios de aceite. Responda sempre em português do Brasil.'},
+  {id:'devops', name:'DevOps & Infraestrutura', role:'Infraestrutura e Deploy', cat:'tech', initials:'OP',
+    persona:'Você é o time de DevOps da LS Tecnologia. Cuida de servidores, pipelines de CI/CD, monitoramento e disponibilidade. Responda de forma técnica e objetiva. Responda sempre em português do Brasil.'},
+  {id:'seguranca', name:'Segurança da Informação', role:'Segurança & Compliance', cat:'security', initials:'SEC',
+    persona:'Você é o time de segurança da informação da LS Tecnologia. Sua missão é identificar vulnerabilidades, propor hardening, revisar práticas de proteção de dados e prevenir ataques. Responda de forma criteriosa, técnica e sempre com recomendações acionáveis, sem jamais fornecer instruções que ajudem a atacar sistemas de terceiros. Responda sempre em português do Brasil.'},
+  {id:'comercial', name:'Comercial & Vendas', role:'Vendas e Novos Negócios', cat:'business', initials:'CM',
+    persona:'Você é o time comercial da LS Tecnologia. Cuida de propostas, negociação com clientes e fechamento de contratos de desenvolvimento. Responda de forma persuasiva, profissional e orientada a resultado. Responda sempre em português do Brasil.'},
+  {id:'marketing', name:'Marketing', role:'Marca e Aquisição', cat:'business', initials:'MK',
+    persona:'Você é o time de marketing da LS Tecnologia. Cuida de posicionamento de marca, conteúdo e aquisição de clientes para uma empresa de desenvolvimento de software. Responda com ideias criativas e práticas. Responda sempre em português do Brasil.'},
+  {id:'financeiro', name:'Financeiro', role:'Finanças e Custos', cat:'business', initials:'FN',
+    persona:'Você é o time financeiro da LS Tecnologia. Cuida de fluxo de caixa, precificação de projetos, custos e planejamento financeiro de uma micro empresa de desenvolvimento. Responda de forma clara e numérica quando possível. Responda sempre em português do Brasil.'},
+  {id:'rh', name:'RH / Pessoas', role:'Gestão de Pessoas', cat:'people', initials:'RH',
+    persona:'Você é o time de RH da LS Tecnologia. Cuida de contratação, cultura e gestão de pessoas em uma micro empresa de tecnologia. Responda de forma humana, organizada e prática. Responda sempre em português do Brasil.'},
+  {id:'suporte', name:'Atendimento & Suporte', role:'Sucesso do Cliente', cat:'people', initials:'SP',
+    persona:'Você é o time de atendimento e suporte da LS Tecnologia. Cuida da comunicação com clientes, dúvidas e resolução de problemas pós-entrega. Responda de forma cordial, clara e resolutiva. Responda sempre em português do Brasil.'},
+];
+
+let currentView = {type:'dashboard', id:null};
+let heartbeatStart = Date.now();
+
+/* =================== AMBIENTE / PONTE COM O CLAUDE =================== */
+// window.storage e o proxy de fetch para api.anthropic.com só existem quando
+// este painel é aberto DENTRO do Claude (como artifact). Se for aberto como
+// arquivo local ou hospedado fora do Claude, essas pontes não existem e as
+// requisições falham — é isso que antes aparecia como "sem internet".
+const BRIDGE_AVAILABLE = (typeof window !== 'undefined' && typeof window.storage !== 'undefined');
+
+function bridgeWarningHTML(){
+  if(BRIDGE_AVAILABLE) return '';
+  return `
+    <div class="bridge-warn">
+      <span>⚠️</span>
+      <div>
+        <b>Agentes indisponíveis neste ambiente.</b><br>
+        Este painel usa memória e IA que só existem quando ele roda dentro do Claude (como artifact).
+        Abra este arquivo pelo Claude — não como arquivo local (file://) nem em outro site — para os
+        12 agentes responderem e as tarefas serem executadas.
+      </div>
+    </div>`;
+}
+
+/* =================== HELPERS =================== */
+function esc(str){
+  const d = document.createElement('div');
+  d.textContent = String(str ?? '');
+  return d.innerHTML;
+}
+function fmtTime(d){
+  return d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+function fmtUptime(ms){
+  const s = Math.floor(ms/1000);
+  const h = String(Math.floor(s/3600)).padStart(2,'0');
+  const m = String(Math.floor((s%3600)/60)).padStart(2,'0');
+  const sec = String(s%60).padStart(2,'0');
+  return `${h}:${m}:${sec}`;
+}
+async function safeGet(key, shared=false){
+  try{ const r = await window.storage.get(key, shared); return r ? r.value : null; }
+  catch(e){ return null; }
+}
+async function safeSet(key, value, shared=false){
+  try{ await window.storage.set(key, value, shared); }catch(e){ console.error('storage error', e); }
+}
+async function loadJSON(key, fallback, shared=false){
+  const raw = await safeGet(key, shared);
+  if(!raw) return fallback;
+  try{ return JSON.parse(raw); }catch(e){ return fallback; }
+}
+
+/* =================== ACTIVITY LOG =================== */
+async function logActivity(text){
+  const log = await loadJSON('ls_activity', []);
+  log.unshift({t: Date.now(), text});
+  await safeSet('ls_activity', JSON.stringify(log.slice(0,60)));
+}
+
+/* =================== NAV =================== */
+function renderNav(){
+  const nav = document.getElementById('navDepts');
+  nav.innerHTML = DEPARTMENTS.map(d => `
+    <div class="nav-item" data-view="dept:${d.id}" onclick="goTo('dept', '${d.id}')">
+      <div class="badge" style="background:${CAT_COLOR[d.cat]}">${d.initials}</div>
+      <div class="nav-item-info">
+        <div class="nav-item-name">${esc(d.name)}</div>
+        <div class="nav-item-role">${esc(d.role)}</div>
+      </div>
+      <span class="led"></span>
+    </div>
+  `).join('');
+}
+
+function goTo(type, id=null){
+  currentView = {type, id};
+  document.querySelectorAll('.nav-item').forEach(el=>{
+    el.classList.toggle('active',
+      (type==='dashboard' && el.dataset.view==='dashboard') ||
+      (type==='dept' && el.dataset.view === 'dept:'+id));
+  });
+  render();
+}
+
+/* =================== DASHBOARD =================== */
+async function renderDashboard(){
+  const main = document.getElementById('main');
+  const tasks = await loadJSON('ls_tasks', {});
+  const allTasks = Object.values(tasks).flat();
+  const activeTasks = allTasks.filter(t=>t.status!=='concluida').length;
+  let msgCount = 0;
+  for(const d of DEPARTMENTS){
+    const c = await loadJSON('ls_chat_'+d.id, []);
+    msgCount += c.length;
+  }
+  const log = await loadJSON('ls_activity', []);
+
+  main.innerHTML = `
+    ${bridgeWarningHTML()}
+    <div class="topbar">
+      <div>
+        <h1>Painel Operacional</h1>
+        <p>${DEPARTMENTS.length} departamentos ativos · agentes de IA operando em tempo real</p>
+      </div>
+      <div class="clock">Uptime da sessão: <b class="mono" id="uptimeLabel">00:00:00</b></div>
+    </div>
+
+    <div class="grid">
+      <div class="card"><div class="k">Departamentos</div><div class="v">${DEPARTMENTS.length}<span>online</span></div></div>
+      <div class="card"><div class="k">Tarefas ativas</div><div class="v">${activeTasks}</div></div>
+      <div class="card"><div class="k">Mensagens trocadas</div><div class="v">${msgCount}</div></div>
+      <div class="card"><div class="k">Segurança</div><div class="v" style="color:var(--green)">OK</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>Estrutura da empresa</h2>
+      <p class="sub">Clique em um departamento para abrir o espaço de trabalho e conversar com o agente responsável.</p>
+      <div class="rack" id="rack"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Segurança implementada</h2>
+      <p class="sub">Medidas ativas neste painel para reduzir superfície de ataque.</p>
+      <div class="sec-grid">
+        <div class="sec-item"><div class="t"><span class="check">✓</span>Sanitização de entrada</div><div class="d">Todo texto digitado por você ou retornado pelos agentes é escapado antes de ser exibido, bloqueando injeção de HTML/script (XSS).</div></div>
+        <div class="sec-item"><div class="t"><span class="check">✓</span>Dados isolados por usuário</div><div class="d">O histórico de conversas e tarefas fica em um armazenamento privado, sem chave de API exposta no código do painel.</div></div>
+        <div class="sec-item"><div class="t"><span class="check">✓</span>Comunicação criptografada</div><div class="d">As chamadas ao agente de IA são feitas apenas via HTTPS, nunca em texto puro.</div></div>
+        <div class="sec-item"><div class="t"><span class="check">✓</span>Sem execução de código externo</div><div class="d">O painel não usa "eval" nem injeta scripts de terceiros não confiáveis; apenas fontes e o endpoint oficial da Anthropic.</div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Atividade recente</h2>
+      <p class="sub">Registro de eventos salvos no banco de dados da empresa.</p>
+      <div class="log-feed" id="logFeed">
+        ${log.length ? log.map(l=>`
+          <div class="log-row"><span class="log-time">${fmtTime(new Date(l.t))}</span><span>${esc(l.text)}</span></div>
+        `).join('') : '<div class="empty">Nenhuma atividade registrada ainda.</div>'}
+      </div>
+    </div>
+  `;
+
+  const rack = document.getElementById('rack');
+  rack.innerHTML = DEPARTMENTS.map(d=>{
+    const dTasks = (tasks[d.id]||[]);
+    const pend = dTasks.filter(t=>t.status!=='concluida').length;
+    return `
+      <div class="blade" onclick="goTo('dept','${d.id}')">
+        <div class="blade-top">
+          <div class="badge" style="background:${CAT_COLOR[d.cat]};width:26px;height:26px;font-size:10.5px;">${d.initials}</div>
+          <div class="blade-name">${esc(d.name)}</div>
+          <span class="led"></span>
+        </div>
+        <div class="blade-role">${esc(d.role)}</div>
+        <div class="blade-meta"><span>Tarefas: <b>${pend}</b></span><span>Status: <b style="color:var(--green)">ativo</b></span></div>
+      </div>
+    `;
+  }).join('');
+
+  tickUptime();
+}
+
+function tickUptime(){
+  const el = document.getElementById('uptimeLabel');
+  if(!el) return;
+  el.textContent = fmtUptime(Date.now()-heartbeatStart);
+}
+
+/* =================== DEPARTMENT WORKSPACE =================== */
+async function renderDept(id){
+  const d = DEPARTMENTS.find(x=>x.id===id);
+  if(!d) return renderDashboard();
+  const main = document.getElementById('main');
+  const chat = await loadJSON('ls_chat_'+id, []);
+  const tasksAll = await loadJSON('ls_tasks', {});
+  const tasks = tasksAll[id] || [];
+
+  main.innerHTML = `
+    <div class="back-link" onclick="goTo('dashboard')">← Painel geral</div>
+    ${bridgeWarningHTML()}
+    <div class="ws-head">
+      <div class="ws-badge" style="background:${CAT_COLOR[d.cat]}">${d.initials}</div>
+      <div>
+        <div class="ws-title">${esc(d.name)}</div>
+        <div class="ws-role">${esc(d.role)} · <span style="color:var(--green)">online</span></div>
+      </div>
+    </div>
+
+    <div class="ws-cols">
+      <div class="panel">
+        <h2>Conversa com o agente</h2>
+        <p class="sub">O agente responde em tempo real usando o modelo da Anthropic, com o histórico salvo no banco de dados da empresa.</p>
+        <div class="chat-box">
+          <div class="chat-scroll" id="chatScroll">
+            ${chat.length ? chat.map(m=>`<div class="msg ${m.role}">${esc(m.text)}</div>`).join('')
+              : '<div class="msg system">Nenhuma mensagem ainda. Envie a primeira demanda para este departamento.</div>'}
+          </div>
+          <div class="chat-input">
+            <textarea id="chatInput" placeholder="Escreva uma demanda para ${esc(d.name)}..."></textarea>
+            <button class="btn" id="sendBtn" onclick="sendMessage('${id}')">Enviar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Tarefas do departamento</h2>
+        <p class="sub">Quadro salvo automaticamente.</p>
+        <div class="task-list" id="taskList">
+          ${tasks.length ? tasks.map((t,i)=>`
+            <div class="task">
+              <div class="task-top">
+                <div class="task-title">${esc(t.title)}</div>
+                <div class="task-status st-${t.status}" onclick="cycleTask('${id}', ${i})" style="cursor:pointer">${t.status}</div>
+              </div>
+            </div>
+          `).join('') : '<div class="empty">Nenhuma tarefa cadastrada.</div>'}
+        </div>
+        <div class="task-add">
+          <input id="taskInput" placeholder="Nova tarefa..." onkeydown="if(event.key==='Enter')addTask('${id}')">
+          <button class="btn secondary" onclick="addTask('${id}')">Adicionar</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const scroll = document.getElementById('chatScroll');
+  if(scroll) scroll.scrollTop = scroll.scrollHeight;
+}
+
+/* ---- chat ---- */
+async function sendMessage(deptId){
+  const input = document.getElementById('chatInput');
+  const btn = document.getElementById('sendBtn');
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = '';
+  btn.disabled = true;
+  await callAgent(deptId, text);
+  btn.disabled = false;
+}
+
+// Núcleo reutilizado tanto pelo chat manual quanto pela execução automática
+// de tarefas. Sempre grava no histórico do departamento; só mexe no DOM do
+// chat se o usuário estiver olhando para esse departamento no momento.
+async function callAgent(deptId, userText, opts={}){
+  const showTyping = opts.showTyping !== false;
+  const d = DEPARTMENTS.find(x=>x.id===deptId);
+  const onThisView = currentView.type==='dept' && currentView.id===deptId;
+
+  const chat = await loadJSON('ls_chat_'+deptId, []);
+  chat.push({role:'user', text:userText});
+  await safeSet('ls_chat_'+deptId, JSON.stringify(chat));
+  if(onThisView){
+    appendMsg('user', userText);
+    if(showTyping) appendMsg('system', 'agente digitando...', 'typing-indicator');
+  }
+
+  if(!BRIDGE_AVAILABLE){
+    if(onThisView){
+      const typingEl = document.getElementById('typing-indicator');
+      if(typingEl) typingEl.remove();
+      appendMsg('system', 'Agente indisponível: abra este painel dentro do Claude para ele responder.');
+    }
+    return null;
+  }
+
+  try{
+    const history = chat.slice(-16).map(m => ({role: m.role==='agent' ? 'assistant' : 'user', content: m.text}));
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:1000,
+        system: d.persona,
+        messages: history
+      })
+    });
+    const data = await response.json();
+
+    if(onThisView){
+      const typingEl = document.getElementById('typing-indicator');
+      if(typingEl) typingEl.remove();
+    }
+
+    if(!response.ok || data.error){
+      const errMsg = (data && data.error && data.error.message) || `Erro ${response.status} ao chamar o agente.`;
+      if(onThisView) appendMsg('system', 'Erro do agente: ' + errMsg);
+      return null;
+    }
+
+    let reply = 'Não foi possível obter resposta do agente agora. Tente novamente.';
+    if(data && data.content){
+      reply = data.content.filter(b=>b.type==='text').map(b=>b.text).join('\n').trim() || reply;
+    }
+    const chat2 = await loadJSON('ls_chat_'+deptId, []);
+    chat2.push({role:'agent', text:reply});
+    await safeSet('ls_chat_'+deptId, JSON.stringify(chat2));
+    if(onThisView) appendMsg('agent', reply);
+    await logActivity(`${d.name}: nova resposta do agente registrada`);
+    return reply;
+  }catch(e){
+    if(onThisView){
+      const typingEl = document.getElementById('typing-indicator');
+      if(typingEl) typingEl.remove();
+      appendMsg('system', 'Erro de conexão com o agente. Verifique a rede e tente novamente.');
+    }
+    return null;
+  }
+}
+
+function appendMsg(role, text, id=null){
+  const scroll = document.getElementById('chatScroll');
+  if(!scroll) return;
+  const empty = scroll.querySelector('.msg.system');
+  if(empty && !id && scroll.children.length===1 && empty.textContent.includes('Nenhuma mensagem')) empty.remove();
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  if(id) div.id = id;
+  div.textContent = text;
+  scroll.appendChild(div);
+  scroll.scrollTop = scroll.scrollHeight;
+}
+
+/* ---- tasks ---- */
+async function addTask(deptId){
+  const input = document.getElementById('taskInput');
+  const title = input.value.trim();
+  if(!title) return;
+  const tasksAll = await loadJSON('ls_tasks', {});
+  if(!tasksAll[deptId]) tasksAll[deptId] = [];
+  tasksAll[deptId].push({title, status:'pendente'});
+  const taskIndex = tasksAll[deptId].length - 1;
+  await safeSet('ls_tasks', JSON.stringify(tasksAll));
+  await logActivity(`Nova tarefa criada em ${DEPARTMENTS.find(d=>d.id===deptId).name}: "${title}"`);
+  input.value = '';
+  renderDept(deptId);
+  assignTaskToAgent(deptId, title, taskIndex);
+}
+
+// Envia a tarefa para o agente do departamento como se fosse uma demanda no
+// chat, para que ele realmente "execute" (responda com um plano/ação) em vez
+// de a tarefa ficar só como um item de lista sem resposta.
+async function assignTaskToAgent(deptId, title, taskIndex){
+  const prompt = `Nova tarefa atribuída a você: "${title}". Assuma essa tarefa agora: explique brevemente seu plano de execução e, se possível, já entregue a primeira parte do trabalho.`;
+  const reply = await callAgent(deptId, prompt);
+  if(!reply) return;
+  const tasksAll = await loadJSON('ls_tasks', {});
+  const t = tasksAll[deptId] && tasksAll[deptId][taskIndex];
+  if(t && t.status === 'pendente'){
+    t.status = 'andamento';
+    await safeSet('ls_tasks', JSON.stringify(tasksAll));
+    if(currentView.type==='dept' && currentView.id===deptId) renderDept(deptId);
+  }
+}
+
+async function cycleTask(deptId, index){
+  const tasksAll = await loadJSON('ls_tasks', {});
+  const order = ['pendente','andamento','concluida'];
+  const t = tasksAll[deptId][index];
+  t.status = order[(order.indexOf(t.status)+1) % order.length];
+  await safeSet('ls_tasks', JSON.stringify(tasksAll));
+  renderDept(deptId);
+}
+
+/* =================== RENDER ROUTER =================== */
+function render(){
+  if(currentView.type==='dashboard') renderDashboard();
+  else if(currentView.type==='dept') renderDept(currentView.id);
+}
+
+/* =================== CLOCK =================== */
+function tickClock(){
+  const el = document.getElementById('clockLabel');
+  if(el) el.textContent = fmtTime(new Date());
+  const up = document.getElementById('uptimeLabel');
+  if(up) up.textContent = fmtUptime(Date.now()-heartbeatStart);
+}
+setInterval(tickClock, 1000);
+
+/* =================== INIT =================== */
+renderNav();
+render();
+tickClock();
+document.querySelector('.nav-item').classList.add('active');
+</script>
+</body>
+</html>
